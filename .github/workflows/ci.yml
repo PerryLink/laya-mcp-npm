@@ -21,7 +21,9 @@ jobs:
         with:
           node-version: ${{ matrix.node }}
 
-      # No install step: `lib.js` imports only `node:child_process` and `node:fs`.
+      # No install step: `lib.js` is pure (it imports nothing), and
+      # `bin/laya-mcp.js` imports only `node:child_process` plus the local
+      # `../lib.js`.
       #
       # What this covers is discovery - which interpreter is tried, in what
       # order, and where an explicit pointer or an activated virtualenv jumps the

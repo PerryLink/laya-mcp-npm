@@ -22,6 +22,60 @@ export const LEGACY_ENV_OVERRIDE = 'LAYACORE_PYTHON'
 export const MIN_PYTHON = [3, 10]
 
 /**
+ * The script `bin/laya-mcp.js` runs in a candidate interpreter.
+ *
+ * It answers both questions in one import: whether `laya_mcp` imports at all
+ * (a broken torch build is the common failure) and which Python is doing the
+ * importing. The launcher used to accept any interpreter where the import
+ * succeeded, so the `MIN_PYTHON` printed in the error message was never checked.
+ * A JSON result keeps the two values unambiguous even if a package prints
+ * something on stdout during import.
+ */
+export const PROBE_SCRIPT =
+  'import json, sys, laya_mcp; json.dump({"python": list(sys.version_info[:2]), "version": laya_mcp.__version__}, sys.stdout)'
+
+/**
+ * Parse the probe script's stdout.
+ *
+ * Returns null for anything that is not the documented JSON envelope, because a
+ * warning printed into stdout should make the candidate unusable rather than be
+ * mistaken for a version string.
+ */
+export const parseProbe = (output) => {
+  try {
+    const parsed = JSON.parse(String(output).trim())
+    const python = parsed?.python
+    if (
+      !Array.isArray(python)
+      || python.length < 2
+      || !python.slice(0, 2).every((part) => Number.isInteger(part))
+      || typeof parsed.version !== 'string'
+      || parsed.version.length === 0
+    ) {
+      return null
+    }
+    return { python: python.slice(0, 2), version: parsed.version }
+  } catch {
+    return null
+  }
+}
+
+/**
+ * Whether a `[major, minor]` pair meets `MIN_PYTHON`.
+ *
+ * The package itself declares `requires-python >=3.10`, but an interpreter can
+ * have it installed with `--no-deps` or from a hand-built checkout. The
+ * launcher's own promise is Python 3.10+, so it checks rather than repeating
+ * the promise only in the failure text.
+ */
+export const pythonVersionOk = (version, minimum = MIN_PYTHON) => {
+  if (!Array.isArray(version) || version.length < 2) return false
+  const [major, minor] = version
+  if (!Number.isInteger(major) || !Number.isInteger(minor)) return false
+  return major > minimum[0] || (major === minimum[0] && minor >= minimum[1])
+}
+
+/**
  * Interpreters to try, in order.
  *
  * The order is not cosmetic. On Windows, `python` frequently resolves to the

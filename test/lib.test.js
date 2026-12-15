@@ -14,9 +14,13 @@ import assert from 'node:assert/strict'
 import {
   ENV_OVERRIDE,
   LEGACY_ENV_OVERRIDE,
+  MIN_PYTHON,
+  PROBE_SCRIPT,
   candidateInterpreters,
   candidateArgs,
   explicitInterpreters,
+  parseProbe,
+  pythonVersionOk,
 } from '../lib.js'
 
 test('Windows tries the py launcher first', () => {
@@ -84,4 +88,29 @@ test('an override is tried before the virtualenv', () => {
 
 test('no environment at all yields no explicit candidates', () => {
   assert.deepEqual(explicitInterpreters({}, 'linux'), [])
+})
+
+test('the probe parses both versions and rejects malformed output', () => {
+  assert.deepEqual(
+    parseProbe('{"python": [3, 12], "version": "0.2.3"}'),
+    { python: [3, 12], version: '0.2.3' },
+  )
+  assert.equal(parseProbe('0.2.3'), null)
+  assert.equal(parseProbe('{"python": [3, 12], "version": ""}'), null)
+  assert.equal(parseProbe('{"python": ["3", 12], "version": "0.2.3"}'), null)
+  assert.equal(parseProbe(''), null)
+  // The probe must ask for both values: accepting a bare package version is what
+  // let an interpreter older than MIN_PYTHON run.
+  assert.match(PROBE_SCRIPT, /sys\.version_info/)
+  assert.match(PROBE_SCRIPT, /laya_mcp\.__version__/)
+})
+
+test('MIN_PYTHON is enforced, not only printed on failure', () => {
+  assert.equal(pythonVersionOk(MIN_PYTHON), true)
+  assert.equal(pythonVersionOk([MIN_PYTHON[0], MIN_PYTHON[1] + 1]), true)
+  assert.equal(pythonVersionOk([MIN_PYTHON[0] + 1, 0]), true)
+  assert.equal(pythonVersionOk([MIN_PYTHON[0], MIN_PYTHON[1] - 1]), false)
+  assert.equal(pythonVersionOk([MIN_PYTHON[0] - 1, 99]), false)
+  assert.equal(pythonVersionOk([3]), false)
+  assert.equal(pythonVersionOk(['3', 12]), false)
 })

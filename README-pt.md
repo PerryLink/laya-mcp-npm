@@ -32,7 +32,7 @@ export LAYA_MCP_PYTHON=/path/to/python           # macOS, Linux
 
 > O `LAYACORE_PYTHON` continua a ser lido. As versões 0.1.0 e 0.1.1 imprimiam esse nome na mensagem de erro, e um lançador que deixasse de honrar a variável que a sua própria versão anterior te disse para definir seria pior do que um que carrega o alias.
 
-> **Estado: 0.1.5, em desenvolvimento.** O núcleo em Python está implementado e coberto por CI. O lançador está coberto por dez verificações sobre a descoberta de interpretadores, que é onde já se enganou antes. As interfaces podem mudar antes de 1.0.
+> **Estado: 0.1.5, em desenvolvimento.** O núcleo em Python está implementado e coberto por CI. O lançador está coberto por doze verificações sobre a descoberta de interpretadores, que é onde já se enganou antes. As interfaces podem mudar antes de 1.0.
 
 ---
 
@@ -56,7 +56,7 @@ laya-mcp doctor     # o que está instalado, e se a GPU funciona mesmo
 laya-mcp install    # regista no harness de agente que tiveres
 ```
 
-O `install` trata do facto de não haver forma portátil de registar um servidor MCP: Claude Code (`mcpServers`), Codex (`[mcp_servers.<name>]`), opencode (`mcp`, com `command` como array), OpenClaw (`mcp.servers`) e Hermes (`mcp_servers`) recebem cada um a forma correta no ficheiro correto, fundida e com cópia de segurança em vez de sobrescrita. O `pi` não tem suporte MCP nativo e é reportado como não suportado.
+O `install` trata do facto de não haver forma portátil de registar um servidor MCP: Claude Code (`mcpServers`), Cursor (`mcpServers`), Codex (`[mcp_servers.<name>]`), opencode (`mcp`, com `command` como array), OpenClaw (`mcp.servers`) e Hermes (`mcp_servers`) recebem cada um a forma correta no ficheiro correto, fundida e com cópia de segurança em vez de sobrescrita. O `pi` não tem suporte MCP nativo e é reportado como não suportado.
 
 Prefere `serve` mais `--sidecar` a alojar o modelo em cada processo stdio: um harness lança um servidor por sessão, e carregar um checkpoint de 650 MB por sessão é a principal razão de um servidor MCP suportado por Python parecer lento.
 

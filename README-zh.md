@@ -32,7 +32,7 @@ export LAYA_MCP_PYTHON=/path/to/python           # macOS、Linux
 
 > `LAYACORE_PYTHON` 仍然会被读取。0.1.0 和 0.1.1 在错误信息里印的就是这个名字，一个不再兑现自己上一版所教你设置的环境变量的启动器，比一个带着旧别名的启动器更糟。
 
-> **状态：0.1.5，开发中。** Python 核心已实现并有 CI 覆盖。启动器自身由十项解释器发现检查覆盖——那正是它以前出过错的地方。1.0 之前接口可能变动。
+> **状态：0.1.5，开发中。** Python 核心已实现并有 CI 覆盖。启动器自身由十二项解释器发现检查覆盖——那正是它以前出过错的地方。1.0 之前接口可能变动。
 
 ---
 
@@ -56,7 +56,7 @@ laya-mcp doctor     # 装了什么，以及 GPU 是否真的能用
 laya-mcp install    # 注册到本机已有的任意 agent harness
 ```
 
-`install` 处理「注册 MCP server 没有可移植做法」这件事：Claude Code（`mcpServers`）、Codex（`[mcp_servers.<name>]`）、opencode（`mcp`，`command` 是数组）、OpenClaw（`mcp.servers`）与 Hermes（`mcp_servers`）各自在正确的文件里得到正确的形状，合并并先备份，而不是覆盖。`pi` 没有原生 MCP 支持，会被报告为不支持。
+`install` 处理「注册 MCP server 没有可移植做法」这件事：Claude Code（`mcpServers`）、Cursor（`mcpServers`）、Codex（`[mcp_servers.<name>]`）、opencode（`mcp`，`command` 是数组）、OpenClaw（`mcp.servers`）与 Hermes（`mcp_servers`）各自在正确的文件里得到正确的形状，合并并先备份，而不是覆盖。`pi` 没有原生 MCP 支持，会被报告为不支持。
 
 优先用 `serve` 加 `--sidecar`，而不是在每个 stdio 进程里托管模型：一个 harness 每个会话生成一个 server，而每个会话都加载一个 650 MB 的 checkpoint 正是「Python 支撑的 MCP server 感觉慢」的主要原因。
 

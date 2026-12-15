@@ -31,9 +31,12 @@ import {
   ENV_OVERRIDE,
   LEGACY_ENV_OVERRIDE,
   MIN_PYTHON,
+  PROBE_SCRIPT,
   candidateArgs,
   candidateInterpreters,
   explicitInterpreters,
+  parseProbe,
+  pythonVersionOk,
 } from '../lib.js';
 
 const PACKAGE = 'laya-mcp';
@@ -52,7 +55,7 @@ function fail(message) {
  */
 function probe(interpreter, args = []) {
   return new Promise((resolve) => {
-    const child = spawn(interpreter, [...args, '-c', 'import laya_mcp,sys;sys.stdout.write(laya_mcp.__version__)'], {
+    const child = spawn(interpreter, [...args, '-c', PROBE_SCRIPT], {
       stdio: ['ignore', 'pipe', 'pipe'],
     });
     let out = '';
@@ -60,7 +63,16 @@ function probe(interpreter, args = []) {
     child.stderr.on('data', () => { /* a failing interpreter is the answer */ });
     child.on('error', () => resolve(null));
     child.on('close', (code) => {
-      resolve(code === 0 ? { interpreter, args, version: out.trim() } : null);
+      if (code !== 0) {
+        resolve(null);
+        return;
+      }
+      const parsed = parseProbe(out);
+      if (!parsed || !pythonVersionOk(parsed.python)) {
+        resolve(null);
+        return;
+      }
+      resolve({ interpreter, args, version: parsed.version });
     });
   });
 }

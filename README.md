@@ -44,7 +44,7 @@ export LAYA_MCP_PYTHON=/path/to/python           # macOS, Linux
 > version told you to set would be worse than one carrying the alias.
 
 > **Status: 0.1.5, work in progress.** The Python core is implemented and covered
-> by CI. The launcher itself is covered by ten checks over interpreter discovery,
+> by CI. The launcher itself is covered by twelve checks over interpreter discovery,
 > which is where it has been wrong before. Interfaces may move before 1.0.
 
 ---
@@ -79,11 +79,11 @@ laya-mcp install    # register with whichever agent harness you have
 ```
 
 `install` handles the fact that there is no portable way to register an MCP
-server: Claude Code (`mcpServers`), Codex (`[mcp_servers.<name>]`), opencode
-(`mcp`, with an array `command`), OpenClaw (`mcp.servers`) and Hermes
-(`mcp_servers`) each get the right shape written to the right file, merged and
-backed up rather than overwritten. `pi` has no native MCP support and is reported
-as unsupported.
+server: Claude Code (`mcpServers`), Cursor (`mcpServers`), Codex
+(`[mcp_servers.<name>]`), opencode (`mcp`, with an array `command`), OpenClaw
+(`mcp.servers`) and Hermes (`mcp_servers`) each get the right shape written to
+the right file, merged and backed up rather than overwritten. `pi` has no native
+MCP support and is reported as unsupported.
 
 Prefer `serve` plus `--sidecar` over hosting the model in each stdio process: a
 harness spawns one server per session, and loading a 650 MB checkpoint per
